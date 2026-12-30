@@ -12,6 +12,9 @@ ts	phase	decision	why	evidence	result
 2026-12-30T19:06:00Z	review	Add TEST-LP-17 for the Earlier Heaven south check	REQ-LP-03 needs a planned test that observes its acceptance	docs/luopan-account/plan.yaml	open
 2026-12-30T19:08:00Z	review	Accept six planned-test observation findings	Each named acceptance condition had no planned test that observed it	docs/luopan-account/plan.yaml	NOT VERIFIED
 2026-12-30T19:10:00Z	correct	Give each planned test a verifies list of requirement IDs	The same planned-test gap occurred in two review rounds	docs/luopan-account/plan.yaml	open
+2026-12-30T19:11:00Z	review	Accept the TEST-LP-03 compass-screen finding	REQ-LP-04 acceptance names the compass screen	docs/luopan-account/plan.yaml	NOT VERIFIED
+2026-12-30T19:12:00Z	review	Make TEST-LP-03 observe the confidence label on the compass screen	The planned test must observe the acceptance condition	docs/luopan-account/plan.yaml	open
+
 
 
 

@@ -1,5 +1,5 @@
 feature: luopan-account
-revision: 4
+revision: 5
 date: 2026-12-30
 status: draft-for-kane-review
 implementation_blocked_until: Kane accepts this plan.
@@ -32,7 +32,7 @@ phases:
         statement: On a physical phone, turn the phone and confirm that the heading changes.
         verifies: [REQ-LP-01]
       - id: TEST-LP-03
-        statement: On a physical phone, open calibration and confirm that a confidence label is visible.
+        statement: On a physical phone, open calibration and confirm that a confidence label is visible on the compass screen.
         verifies: [REQ-LP-04]
       - id: TEST-LP-04
         statement: On a physical phone, switch to True N and confirm that a declination value is visible.
