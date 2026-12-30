@@ -1,5 +1,5 @@
 feature: luopan-account
-revision: 2
+revision: 3
 date: 2026-12-30
 source:
   quote: "Next we need to build an Android app that is a Chinese traditional compass: https://github.com/ohenak/luopan-android-app We need this to work and connect to the same account as the user use in ziwei.yiji.studio"

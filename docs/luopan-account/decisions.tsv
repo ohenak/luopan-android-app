@@ -8,4 +8,7 @@ ts	phase	decision	why	evidence	result
 2026-12-30T18:45:00Z	plan	Keep implementation blocked	Kane must review the plan first	user query	open
 2026-12-30T19:02:00Z	review	Accept four artifact findings from the independent review	Each finding cites a missing trace, test, definition-of-done link, or App Link interface	docs/luopan-account/properties.yaml	NOT VERIFIED
 2026-12-30T19:05:00Z	review	Revise the plan artifacts to close the four findings	sd-spec and sd-usable-phases require those traces	docs/luopan-account/plan.yaml	open
+2026-12-30T19:05:30Z	review	Accept the remaining REQ-LP-03 planned-test finding	PH-1 tests did not observe 乾 at south	docs/luopan-account/plan.yaml	NOT VERIFIED
+2026-12-30T19:06:00Z	review	Add TEST-LP-17 for the Earlier Heaven south check	REQ-LP-03 needs a planned test that observes its acceptance	docs/luopan-account/plan.yaml	open
+
 

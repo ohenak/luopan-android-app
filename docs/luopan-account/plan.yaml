@@ -1,5 +1,5 @@
 feature: luopan-account
-revision: 2
+revision: 3
 date: 2026-12-30
 status: draft-for-kane-review
 implementation_blocked_until: Kane accepts this plan.
@@ -35,6 +35,8 @@ phases:
         statement: On a physical phone, switch to True N and confirm that a declination value is visible.
       - id: TEST-LP-05
         statement: On a physical phone in airplane mode, confirm that compass, calibration, true north, and history still work.
+      - id: TEST-LP-17
+        statement: After Kane accepts REQ-LP-03, confirm that the Earlier Heaven ring shows 乾 at south.
     definition_of_done: [DOD-LP-01, DOD-LP-02]
     usable: true
   - id: PH-2
