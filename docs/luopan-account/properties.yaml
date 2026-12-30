@@ -1,5 +1,5 @@
 feature: luopan-account
-revision: 1
+revision: 2
 date: 2026-12-30
 properties:
   - id: PROP-LP-01
@@ -98,3 +98,35 @@ properties:
     observable: A review finds none of those items.
     failure_boundary: Any such item is a failure.
     verifies: [REQ-LP-12, SPEC-LP-18]
+  - id: PROP-LP-13
+    title: Calibration and confidence
+    statement: The user can open calibration, and the compass screen shows a confidence label.
+    inputs: The compass screen and the calibration wizard.
+    preconditions: The app is installed on a phone with a magnetometer.
+    observable: Calibration opens, and a confidence label is visible on the compass screen.
+    failure_boundary: A missing calibration path or a missing confidence label is a failure.
+    verifies: [REQ-LP-04, SPEC-LP-04]
+  - id: PROP-LP-14
+    title: True north switch
+    statement: With a location available, the user can switch to True N and see a declination value.
+    inputs: A location on the phone.
+    preconditions: The compass screen is open.
+    observable: The north type shows True N, and a declination value is visible.
+    failure_boundary: A True N switch with no declination value is a failure.
+    verifies: [REQ-LP-05, SPEC-LP-05]
+  - id: PROP-LP-15
+    title: Account plan and profiles
+    statement: After sign-in, the account screen shows the plan and the profile names from the server.
+    inputs: A signed-in account with at least one profile.
+    preconditions: The mobile session and profile routes exist on a test server.
+    observable: The account screen shows the plan name and each owned profile name.
+    failure_boundary: A missing plan or a missing profile name is a failure.
+    verifies: [REQ-LP-09, SPEC-LP-11, SPEC-LP-13, SPEC-LP-14]
+  - id: PROP-LP-16
+    title: Verified App Link
+    statement: After Google sign-in, Android opens the app from the verified App Link and delivers the one-time code.
+    inputs: A completed Google sign-in on a test server.
+    preconditions: The Digital Asset Links file matches the app package and signing certificate.
+    observable: The app receives the one-time code and continues the token exchange.
+    failure_boundary: A browser page that keeps the code, or a different app that receives the code, is a failure.
+    verifies: [REQ-LP-08, REQ-LP-13, SPEC-LP-09]

@@ -1,5 +1,5 @@
 feature: luopan-account
-revision: 1
+revision: 2
 date: 2026-12-30
 status: draft-for-kane-review
 implementation_blocked_until: Kane accepts this plan.
@@ -23,7 +23,19 @@ phases:
       - Airplane mode still allows a reading.
       - Unit tests pass.
     requirements: [REQ-LP-01, REQ-LP-02, REQ-LP-03, REQ-LP-04, REQ-LP-05, REQ-LP-06]
-    properties: [PROP-LP-01, PROP-LP-02, PROP-LP-03, PROP-LP-04]
+    properties: [PROP-LP-01, PROP-LP-02, PROP-LP-03, PROP-LP-04, PROP-LP-13, PROP-LP-14]
+    tests:
+      - id: TEST-LP-01
+        statement: Run the existing unit tests for heading, rings, calibration, and WMM2025.
+      - id: TEST-LP-02
+        statement: On a physical phone, turn the phone and confirm that the heading changes.
+      - id: TEST-LP-03
+        statement: On a physical phone, open calibration and confirm that a confidence label is visible.
+      - id: TEST-LP-04
+        statement: On a physical phone, switch to True N and confirm that a declination value is visible.
+      - id: TEST-LP-05
+        statement: On a physical phone in airplane mode, confirm that compass, calibration, true north, and history still work.
+    definition_of_done: [DOD-LP-01, DOD-LP-02]
     usable: true
   - id: PH-2
     title: Account sign-in
@@ -39,7 +51,21 @@ phases:
       - The APK contains no Google client secret.
       - Sign-out clears the tokens.
     requirements: [REQ-LP-07, REQ-LP-08, REQ-LP-11, REQ-LP-13]
-    properties: [PROP-LP-05, PROP-LP-06, PROP-LP-07, PROP-LP-08, PROP-LP-10]
+    properties: [PROP-LP-05, PROP-LP-06, PROP-LP-07, PROP-LP-08, PROP-LP-10, PROP-LP-16]
+    tests:
+      - id: TEST-LP-06
+        statement: Sign in on a test server and confirm that the app email equals the website session email.
+      - id: TEST-LP-07
+        statement: Search the APK and confirm that it contains no Google client secret.
+      - id: TEST-LP-08
+        statement: Exchange a code with the wrong PKCE verifier and confirm that the server gives no token.
+      - id: TEST-LP-09
+        statement: Exchange the same one-time code a second time and confirm that the server gives no token.
+      - id: TEST-LP-10
+        statement: Complete Google sign-in and confirm that the verified App Link returns the code to this app.
+      - id: TEST-LP-11
+        statement: Sign out and confirm that a later session call fails until the user signs in again.
+    definition_of_done: [DOD-LP-02, DOD-LP-03]
     usable: true
   - id: PH-3
     title: Account value in the app
@@ -53,7 +79,15 @@ phases:
       - The account screen shows the plan and the profile names.
       - A signed-out user can still use the compass.
     requirements: [REQ-LP-09, REQ-LP-10]
-    properties: [PROP-LP-09, PROP-LP-11]
+    properties: [PROP-LP-09, PROP-LP-11, PROP-LP-15]
+    tests:
+      - id: TEST-LP-12
+        statement: After sign-in, confirm that the account screen shows the plan and each owned profile name.
+      - id: TEST-LP-13
+        statement: With no stored token, confirm that the compass and the luopan dial still open.
+      - id: TEST-LP-14
+        statement: Turn the network off after sign-in and confirm that the compass still updates.
+    definition_of_done: [DOD-LP-02, DOD-LP-03]
     usable: true
   - id: PH-4
     title: Play package for testers
@@ -70,10 +104,17 @@ phases:
       - The public repository still contains no signing key.
     requirements: [REQ-LP-12]
     properties: [PROP-LP-12]
+    tests:
+      - id: TEST-LP-15
+        statement: Review the public repository and confirm that it contains no signing key, secret, or admin route.
+      - id: TEST-LP-16
+        statement: Kane installs the signed build from the Play track that he controls.
+    definition_of_done: [DOD-LP-02]
     usable: true
 spikes: []
 rollback: Revert the Android branch. Do not change production from this plan.
 checks:
   - Parse each YAML file.
   - Check that each trace ID exists.
+  - Check that each requirement has a specification rule, a property, a planned test, and a definition-of-done link.
   - Open docs/plan/luopan-plan.html from the repository files.

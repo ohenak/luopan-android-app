@@ -1,5 +1,5 @@
 feature: luopan-account
-revision: 1
+revision: 2
 date: 2026-12-30
 rules:
   - id: SPEC-LP-01
@@ -111,6 +111,10 @@ interfaces:
     method: POST
     path: /api/analysis/session/sign-out
     note: Exists today for the cookie session.
+  asset_links:
+    method: GET
+    path: /.well-known/assetlinks.json
+    note: Proposed. The host serves this file so Android can verify the App Link.
 errors:
   - id: ERR-LP-01
     statement: A cancelled Google sign-in returns the user to the app with no token.
