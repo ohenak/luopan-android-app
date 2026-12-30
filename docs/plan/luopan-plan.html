@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Luopan Android plan for Kane Ho</title>
+  <style>
+    :root { --ink:#1b140c; --paper:#f7f4ee; --card:#fff; --line:#d9cbb3; --accent:#1f4e79; --warn:#8b1e1e; }
+    body { margin:0; font-family: "WenQuanYi Micro Hei", "Noto Sans", sans-serif; background:var(--paper); color:var(--ink); line-height:1.45; }
+    header { background:#1f4e79; color:#fff; padding:28px 24px; }
+    header p { max-width: 920px; }
+    main { max-width: 1100px; margin: 0 auto; padding: 24px; }
+    section { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:20px 22px; margin: 0 0 18px; }
+    h1,h2,h3 { line-height:1.2; }
+    img { max-width:100%; height:auto; border:1px solid var(--line); border-radius:8px; background:#fff; }
+    table { border-collapse: collapse; width:100%; }
+    th, td { border:1px solid var(--line); padding:8px 10px; text-align:left; vertical-align:top; }
+    td:first-child, th:first-child { white-space: nowrap; }
+    th { background:#efe6d6; }
+    .note { color:#444; }
+    .grid { display:grid; grid-template-columns: 1fr 1fr; gap:16px; }
+    @media (max-width: 800px) { .grid { grid-template-columns: 1fr; } }
+    code { font-family: ui-monospace, monospace; font-size: 0.92em; }
+    .kane { border-color:#8b1e1e; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Luopan Android plan</h1>
+    <p>This plan is for Kane Ho. The date is 2026-12-30. This revision is a plan only. No product code starts until Kane reviews this page.</p>
+    <p>Open this file with the folder <code>docs/plan/images</code>. The YAML rules are in <code>docs/luopan-account/</code>.</p>
+  </header>
+  <main>
+    <section>
+      <h2>1. What Kane asked</h2>
+      <p>Kane asked for a working Chinese traditional compass app. He asked that the app connect to the same account that a user uses on ziwei.yiji.studio.</p>
+      <p>The Android repository already contains a compass app. The work is to verify that app, close the ring gaps, and add optional account sign-in.</p>
+    </section>
+
+    <section>
+      <h2>2. Current app</h2>
+      <p>The app name is 易機閣－專用羅盤. The package name is <code>com.luopan.compass</code>. The version name is <code>1.0.0-phase1</code>.</p>
+      <p>The app has Modern, Luopan, History, and About screens. It has no sign-in. The manifest does not declare INTERNET.</p>
+      <p>This virtual machine has no Android emulator. The screen picture below is a reconstruction from the layouts. It is not an emulator screenshot.</p>
+      <p><img src="images/current-screens-reconstructed.png" alt="Reconstructed current screens: Modern, Luopan, History, and About"></p>
+      <table>
+        <tr><th>Area</th><th>Current state</th><th>Evidence</th></tr>
+        <tr><td>Sensors</td><td>Magnetometer, accelerometer, gyroscope, rotation vector</td><td><code>SensorLayer.kt</code></td></tr>
+        <tr><td>Calibration</td><td>Ellipsoid fit and a calibration wizard</td><td><code>CalibrationEngine.kt</code></td></tr>
+        <tr><td>True north</td><td>Bundled WMM2025 coefficients</td><td><code>wmm2025_cof.txt</code></td></tr>
+        <tr><td>Luopan</td><td>Five rings and 坐向 lock</td><td><code>LuopanView.kt</code></td></tr>
+        <tr><td>Unit tests</td><td>722 tests passed on this VM</td><td><code>./gradlew :app:testDebugUnitTest</code></td></tr>
+        <tr><td>CI on main</td><td>Failed in Android SDK setup</td><td>GitHub Actions run 51837029528</td></tr>
+      </table>
+    </section>
+
+    <section>
+      <h2>3. Luopan rings</h2>
+      <p>The current dial draws five rings. The Phase 3 requirement asks for six rings, including 先天八卦. The current tests expect 離 at south on Ring 2. The Phase 3 property expects 乾 at south on the Earlier Heaven ring.</p>
+      <div class="grid">
+        <figure>
+          <img src="images/luopan-rings-current.png" alt="Current five-ring luopan drawing">
+          <figcaption class="note">Current app rings. This is a plan drawing.</figcaption>
+        </figure>
+        <figure>
+          <img src="images/luopan-rings-specified.png" alt="Specified six-ring luopan drawing">
+          <figcaption class="note">Specified rings, including 先天八卦. 九星 is not in the current requirement.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section>
+      <h2>4. Current ziwei account</h2>
+      <p>This run read the private repository yijing.ai. The public page uses Google sign-in. The first sign-in creates a Free account. The site stores no password.</p>
+      <p><img src="images/ziwei-signin-full.png" alt="Public ziwei.yiji.studio sign-in page with the plan table"></p>
+      <table>
+        <tr><th>Plan</th><th>Price</th><th>Profiles</th></tr>
+        <tr><td>Free / 免費</td><td>US$0.00 / month</td><td>1</td></tr>
+        <tr><td>Standard / 標準</td><td>US$18.00 / month</td><td>1</td></tr>
+        <tr><td>Premium / 進階</td><td>US$99.00 / month</td><td>10</td></tr>
+      </table>
+      <p>The website keeps a session cookie for 7 days. Each browser POST needs an allowed Origin. A native Android app does not send that Origin. The server has no mobile token route today.</p>
+    </section>
+
+    <section>
+      <h2>5. Proposed sign-in</h2>
+      <p>The recommended design reuses the existing Google sign-in on the ziwei server. The Google client secret stays on the server. The app never shows a password form.</p>
+      <p><img src="images/signin-flow.png" alt="Proposed Android sign-in flow"></p>
+      <ol>
+        <li>The user taps Sign in.</li>
+        <li>The app opens a Custom Tab to a new mobile start route.</li>
+        <li>The server runs the existing Google OpenID Connect flow.</li>
+        <li>The server returns a one-time code through a verified App Link.</li>
+        <li>The app exchanges the code and the PKCE verifier for mobile tokens.</li>
+        <li>The app stores the tokens with Android Keystore.</li>
+        <li>Account calls use an Authorization Bearer header.</li>
+      </ol>
+      <p>The server needs later mobile start, token, and refresh routes. It also needs Bearer support on session, profiles, and sign-out. It needs a Digital Asset Links file. This plan does not change yijing.ai.</p>
+      <p>Rejected options are a WebView cookie, a Google secret in the APK, and a new password form.</p>
+    </section>
+
+    <section>
+      <h2>6. What sign-in gives</h2>
+      <p><img src="images/account-value.png" alt="Compass features that work without sign-in, and account features that need sign-in"></p>
+      <p>The compass stays usable with no account. Sign-in adds the same plan, the saved profile names, and links that open ziwei readings. Payment stays on the website in this plan.</p>
+    </section>
+
+    <section>
+      <h2>7. Usable phases</h2>
+      <p><img src="images/phases.png" alt="Four usable phases and the steps that Kane owns"></p>
+      <table>
+        <tr><th>Phase</th><th>User result</th><th>Kane step</th></tr>
+        <tr><td>PH-1 Working compass</td><td>A reading with no account</td><td>Decide the rings, the app name, and the package name</td></tr>
+        <tr><td>PH-2 Account sign-in</td><td>The same Google account as the website</td><td>Authorize yijing.ai work and the App Link host</td></tr>
+        <tr><td>PH-3 Account in the app</td><td>Plan, profiles, and reading links</td><td>Decide payment and profile detail</td></tr>
+        <tr><td>PH-4 Play package</td><td>A signed tester build</td><td>Play account, fee, and signing key custody</td></tr>
+      </table>
+    </section>
+
+    <section class="kane">
+      <h2>8. Open decisions for Kane</h2>
+      <table>
+        <tr><th>ID</th><th>Decision</th><th>Options</th><th>Recommended</th></tr>
+        <tr><td>OD-LP-01</td><td>Must the compass require sign-in?</td><td>Require sign-in. Keep compass free.</td><td>Keep the compass usable with no sign-in.</td></tr>
+        <tr><td>OD-LP-02</td><td>Add 先天八卦?</td><td>Keep five rings. Add the sixth ring.</td><td>Add 先天八卦 to match the Phase 3 requirement.</td></tr>
+        <tr><td>OD-LP-03</td><td>Add 九星?</td><td>Add now. Leave out.</td><td>Leave 九星 out of this release.</td></tr>
+        <tr><td>OD-LP-04</td><td>Sign-in design?</td><td>Custom Tab and mobile token. WebView cookie. Google secret in the app.</td><td>Custom Tab, App Links, PKCE, and a mobile token.</td></tr>
+        <tr><td>OD-LP-05</td><td>INTERNET permission?</td><td>Keep the ban. Allow it for account use.</td><td>Allow INTERNET for account use. Keep compass features offline.</td></tr>
+        <tr><td>OD-LP-06</td><td>In-app payment?</td><td>Stripe in the app. Website only.</td><td>Show the plan and send payment changes to the website.</td></tr>
+        <tr><td>OD-LP-07</td><td>Profile detail in the app?</td><td>Full readings in the app. Names and website links.</td><td>Show names and open full readings on the website.</td></tr>
+        <tr><td>OD-LP-08</td><td>App name?</td><td>Keep the current name. Choose a new name.</td><td>Keep 易機閣－專用羅盤 until Kane chooses another name.</td></tr>
+        <tr><td>OD-LP-09</td><td>Package name?</td><td>Keep com.luopan.compass. Choose a new package.</td><td>Keep com.luopan.compass unless Play needs a change.</td></tr>
+        <tr><td>OD-LP-10</td><td>Play account and signing key?</td><td>Kane holds them. Another owner holds them.</td><td>Kane creates the Play account and holds the upload key.</td></tr>
+      </table>
+    </section>
+
+    <section>
+      <h2>9. Blockers and limits</h2>
+      <ul>
+        <li>Kane must review this plan before product code starts.</li>
+        <li>Server changes need a later authorized change in yijing.ai.</li>
+        <li>This VM could not run an emulator, so the app screens are reconstructions.</li>
+        <li>CI on main fails before unit tests run.</li>
+        <li>Production, Stripe, and email stay unchanged.</li>
+      </ul>
+      <p>The investigation report is <code>docs/luopan-account/investigation.md</code>.</p>
+    </section>
+  </main>
+</body>
+</html>

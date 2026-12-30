@@ -1,0 +1,135 @@
+feature: luopan-account
+revision: 1
+date: 2026-12-30
+source:
+  quote: "Next we need to build an Android app that is a Chinese traditional compass: https://github.com/ohenak/luopan-android-app We need this to work and connect to the same account as the user use in ziwei.yiji.studio"
+  plan_gate: Kane Ho must review this plan before product code starts.
+operating_mode: >-
+  Plan only in this revision. Later phases run on a physical Android phone with a magnetometer.
+  Compass use stays available with no network. Account use needs the ziwei server.
+terms:
+  - term: luopan
+    definition: The traditional Chinese compass dial in this app.
+  - term: ziwei account
+    definition: The Google-backed account of https://ziwei.yiji.studio.
+  - term: mobile token
+    definition: A proposed Android credential that the ziwei server issues after Google sign-in.
+  - term: Custom Tab
+    definition: A Chrome Custom Tab that shows the ziwei sign-in page.
+scope:
+  - Make the existing compass app a verified working luopan app.
+  - Add optional sign-in with the same ziwei account.
+  - Show plan status, saved profiles, and links to ziwei readings after sign-in.
+exclusions:
+  - Product code in this plan revision.
+  - Changes to production, Stripe, or email.
+  - An in-app payment flow in the first account release.
+  - A 九星 ring, unless Kane adds it in an open decision.
+  - Phase 5 sighting mode, unless Kane adds it later.
+  - Admin routes and private server internals in this public repository.
+constraints:
+  - The public repository must not contain secrets or private yijing.ai code.
+  - Core compass features must work with no network.
+  - The Google client secret must stay on the ziwei server.
+  - This plan does not merge, publish, or deploy.
+assumptions:
+  - id: ASM-LP-01
+    statement: Kane will decide the open items before implementation starts.
+  - id: ASM-LP-02
+    statement: A later authorized change in yijing.ai can add the mobile token routes.
+  - id: ASM-LP-03
+    statement: The recommended answers to open decisions stay in force until Kane changes them.
+requirements:
+  - id: REQ-LP-01
+    title: Working compass
+    statement: The app shows a live heading from the phone sensors on a supported Android phone.
+    acceptance: A tester sees the heading change when the phone turns.
+  - id: REQ-LP-02
+    title: Luopan dial
+    statement: The app shows a luopan dial with 天池, 後天八卦, 十二地支, 二十四山, and 六十分金.
+    acceptance: A tester can open the Luopan tab and read those rings.
+  - id: REQ-LP-03
+    title: Earlier Heaven ring
+    statement: The app adds the 先天八卦 ring when Kane accepts that ring for this release.
+    acceptance: After that decision, Ring 2 shows 乾 at south and the Later Heaven ring stays separate.
+  - id: REQ-LP-04
+    title: Calibration and confidence
+    statement: The app lets the user calibrate the compass and shows a confidence state.
+    acceptance: A tester can open calibration and see a confidence label on the compass screen.
+  - id: REQ-LP-05
+    title: True north
+    statement: The app can show true north from the bundled WMM2025 model when a location is available.
+    acceptance: A tester can switch to True N and see a declination value.
+  - id: REQ-LP-06
+    title: Offline compass
+    statement: Compass, calibration, true north, and local history work when the phone has no network.
+    acceptance: A tester can use those features in airplane mode.
+  - id: REQ-LP-07
+    title: Same ziwei account
+    statement: A user can sign in to the Android app with the same Google account that ziwei.yiji.studio uses.
+    acceptance: After sign-in, the app shows the same account email that the website session shows.
+  - id: REQ-LP-08
+    title: Safe Android authentication
+    statement: The app completes sign-in without a Google client secret and without a password form in the app.
+    acceptance: The APK contains no Google client secret, and sign-in opens a Custom Tab.
+  - id: REQ-LP-09
+    title: Account value
+    statement: A signed-in user can see plan status, saved profile names, and links that open ziwei readings.
+    acceptance: After sign-in, the account screen shows the plan and the profile list from the server.
+  - id: REQ-LP-10
+    title: Signed-out use
+    statement: A user who does not sign in can still use the compass, the luopan dial, and local history.
+    acceptance: A tester can use those screens with no account.
+  - id: REQ-LP-11
+    title: Token storage
+    statement: The app stores mobile tokens in Android Keystore backed storage and deletes them at sign-out.
+    acceptance: After sign-out, a session request from the app fails until the user signs in again.
+  - id: REQ-LP-12
+    title: Public repository safety
+    statement: This public repository contains no secret, no admin route, and no private yijing.ai source.
+    acceptance: A review of the plan files finds none of those items.
+  - id: REQ-LP-13
+    title: Server interface
+    statement: The ziwei server adds mobile sign-in routes that reuse the existing Google sign-in method.
+    acceptance: A test client can exchange a one-time code for a mobile token and then read the session.
+definition_of_done:
+  - id: DOD-LP-01
+    statement: Kane accepts this plan, including the recommended open decisions or his replacements.
+    evidence: A written acceptance from Kane.
+  - id: DOD-LP-02
+    statement: Each later phase meets its acceptance evidence on a physical phone.
+    evidence: Phase records in plan.yaml.
+  - id: DOD-LP-03
+    statement: Unit tests pass, and a signed-in session reads the same account as the website.
+    evidence: Test output and a session comparison.
+open_decisions:
+  - id: OD-LP-01
+    title: Compass without sign-in
+    recommended: Keep the compass usable with no sign-in.
+  - id: OD-LP-02
+    title: Earlier Heaven ring
+    recommended: Add 先天八卦 so the dial matches the Phase 3 requirement.
+  - id: OD-LP-03
+    title: Nine Star ring
+    recommended: Leave 九星 out of this release.
+  - id: OD-LP-04
+    title: Sign-in design
+    recommended: Use a Custom Tab, App Links, PKCE, and a mobile token.
+  - id: OD-LP-05
+    title: Internet permission
+    recommended: Allow INTERNET for account use, and keep compass features offline.
+  - id: OD-LP-06
+    title: In-app payment
+    recommended: Show the plan and send payment changes to the website.
+  - id: OD-LP-07
+    title: Profile detail
+    recommended: Show profile names in the app and open full readings on the website.
+  - id: OD-LP-08
+    title: App name
+    recommended: Keep 易機閣－專用羅盤 until Kane chooses another name.
+  - id: OD-LP-09
+    title: Package name
+    recommended: Keep com.luopan.compass unless Kane needs a Play package change.
+  - id: OD-LP-10
+    title: Play account and signing key
+    recommended: Kane creates the Play account and holds the upload key.
