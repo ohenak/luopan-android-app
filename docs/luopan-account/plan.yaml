@@ -1,0 +1,148 @@
+feature: luopan-account
+revision: 5
+date: 2026-12-30
+status: draft-for-kane-review
+implementation_blocked_until: Kane accepts this plan.
+throughput_checkpoint:
+  blocking_first_steps: Kane reviews the plan and answers the open decisions.
+  independent_work: After acceptance, compass verification and server mobile routes can start in separate repositories.
+  shared_state: The Android manifest, the lint rule, and the account screen need one writer each.
+  smallest_decomposition: Two writers are safe after acceptance, one for the Android app and one for yijing.ai.
+phases:
+  - id: PH-1
+    title: Working compass
+    user_outcome: A user can take a luopan reading on a phone with no account.
+    operating_mode: Physical Android phone with a magnetometer. Network is optional.
+    complete_path: Sensors, fusion, calibration, true north, modern compass, luopan dial, history.
+    kane_steps:
+      - Accept or change OD-LP-02 and OD-LP-03.
+      - Confirm the app name and the package name.
+    depends_on: [DOD-LP-01]
+    acceptance:
+      - The Luopan tab shows the agreed rings.
+      - Airplane mode still allows a reading.
+      - Unit tests pass.
+    requirements: [REQ-LP-01, REQ-LP-02, REQ-LP-03, REQ-LP-04, REQ-LP-05, REQ-LP-06]
+    properties: [PROP-LP-01, PROP-LP-02, PROP-LP-03, PROP-LP-04, PROP-LP-13, PROP-LP-14]
+    tests:
+      - id: TEST-LP-01
+        statement: Run the existing unit tests for heading, rings, calibration, and WMM2025.
+        verifies: [REQ-LP-01, REQ-LP-02]
+      - id: TEST-LP-02
+        statement: On a physical phone, turn the phone and confirm that the heading changes.
+        verifies: [REQ-LP-01]
+      - id: TEST-LP-03
+        statement: On a physical phone, open calibration and confirm that a confidence label is visible on the compass screen.
+        verifies: [REQ-LP-04]
+      - id: TEST-LP-04
+        statement: On a physical phone, switch to True N and confirm that a declination value is visible.
+        verifies: [REQ-LP-05]
+      - id: TEST-LP-05
+        statement: On a physical phone in airplane mode, confirm that compass, calibration, true north, and history still work.
+        verifies: [REQ-LP-06]
+      - id: TEST-LP-17
+        statement: After Kane accepts REQ-LP-03, confirm that the Earlier Heaven ring shows 乾 at south and that the Later Heaven ring stays separate.
+        verifies: [REQ-LP-03]
+      - id: TEST-LP-18
+        statement: Open the Luopan tab and confirm that a tester can read 天池, 後天八卦, 十二地支, 二十四山, and 六十分金.
+        verifies: [REQ-LP-02]
+    definition_of_done: [DOD-LP-01, DOD-LP-02]
+    usable: true
+  - id: PH-2
+    title: Account sign-in
+    user_outcome: A user can sign in with the same Google account as ziwei.yiji.studio.
+    operating_mode: Phone with network. Test server first. Production stays unchanged until Kane authorizes a deploy.
+    complete_path: Custom Tab, Google sign-in on the server, App Link, PKCE token exchange, Keystore storage, sign-out.
+    kane_steps:
+      - Authorize a later change in the private yijing.ai repository.
+      - Confirm the App Link host and the signing certificate fingerprint.
+    depends_on: [PH-1]
+    acceptance:
+      - Sign-in shows the same account email as the website.
+      - The APK contains no Google client secret.
+      - Sign-out clears the tokens.
+    requirements: [REQ-LP-07, REQ-LP-08, REQ-LP-11, REQ-LP-13]
+    properties: [PROP-LP-05, PROP-LP-06, PROP-LP-07, PROP-LP-08, PROP-LP-10, PROP-LP-16]
+    tests:
+      - id: TEST-LP-06
+        statement: Sign in on a test server and confirm that the app email equals the website session email.
+        verifies: [REQ-LP-07]
+      - id: TEST-LP-07
+        statement: Search the APK and confirm that it contains no Google client secret.
+        verifies: [REQ-LP-08]
+      - id: TEST-LP-08
+        statement: Exchange a code with the wrong PKCE verifier and confirm that the server gives no token.
+        verifies: [REQ-LP-13]
+      - id: TEST-LP-09
+        statement: Exchange the same one-time code a second time and confirm that the server gives no token.
+        verifies: [REQ-LP-13]
+      - id: TEST-LP-10
+        statement: Complete Google sign-in and confirm that the verified App Link returns the code to this app.
+        verifies: [REQ-LP-08, REQ-LP-13]
+      - id: TEST-LP-11
+        statement: Sign out and confirm that a later session call fails until the user signs in again.
+        verifies: [REQ-LP-11]
+      - id: TEST-LP-19
+        statement: Start sign-in and confirm that the app opens a Custom Tab.
+        verifies: [REQ-LP-08]
+      - id: TEST-LP-20
+        statement: Use a test client to exchange a one-time code for a mobile token and then read the session.
+        verifies: [REQ-LP-13]
+    definition_of_done: [DOD-LP-02, DOD-LP-03]
+    usable: true
+  - id: PH-3
+    title: Account value in the app
+    user_outcome: A signed-in user can see the plan, the profile names, and links to ziwei readings.
+    operating_mode: Phone with network for account data. Compass stays available with no network.
+    complete_path: Session read, profile list, website links, signed-out compass.
+    kane_steps:
+      - Accept or change OD-LP-06 and OD-LP-07.
+    depends_on: [PH-2]
+    acceptance:
+      - The account screen shows the plan and the profile names.
+      - A signed-out user can still use the compass.
+    requirements: [REQ-LP-09, REQ-LP-10]
+    properties: [PROP-LP-09, PROP-LP-11, PROP-LP-15]
+    tests:
+      - id: TEST-LP-12
+        statement: After sign-in, confirm that the account screen shows the plan and each owned profile name.
+        verifies: [REQ-LP-09]
+      - id: TEST-LP-13
+        statement: With no stored token, confirm that the compass, the luopan dial, and local history still open.
+        verifies: [REQ-LP-10]
+      - id: TEST-LP-14
+        statement: Turn the network off after sign-in and confirm that the compass still updates.
+        verifies: [REQ-LP-06, REQ-LP-10]
+    definition_of_done: [DOD-LP-02, DOD-LP-03]
+    usable: true
+  - id: PH-4
+    title: Play package for testers
+    user_outcome: A tester can install a signed build from a Play track that Kane controls.
+    operating_mode: Play internal testing. No public release until Kane asks.
+    complete_path: Signed bundle, Play listing draft, privacy text for location and account.
+    kane_steps:
+      - Create or confirm the Google Play developer account and pay the fee.
+      - Hold the upload signing key.
+      - Approve any Play upload.
+    depends_on: [PH-3]
+    acceptance:
+      - Kane can install the signed build from the Play track.
+      - The public repository still contains no signing key.
+    requirements: [REQ-LP-12]
+    properties: [PROP-LP-12]
+    tests:
+      - id: TEST-LP-15
+        statement: Review the public repository and confirm that it contains no secret, no admin route, and no private yijing.ai source.
+        verifies: [REQ-LP-12]
+      - id: TEST-LP-16
+        statement: Kane installs the signed build from the Play track that he controls.
+        verifies: [REQ-LP-12]
+    definition_of_done: [DOD-LP-02]
+    usable: true
+spikes: []
+rollback: Revert the Android branch. Do not change production from this plan.
+checks:
+  - Parse each YAML file.
+  - Check that each trace ID exists.
+  - Check that each requirement has a specification rule, a property, a planned test that verifies that requirement, and a definition-of-done link.
+  - Open docs/plan/luopan-plan.html from the repository files.

@@ -1,0 +1,124 @@
+feature: luopan-account
+revision: 5
+date: 2026-12-30
+rules:
+  - id: SPEC-LP-01
+    title: Sensor heading
+    statement: The app computes heading from the magnetometer and the accelerometer, and it uses the gyroscope when the phone has one.
+    implements: [REQ-LP-01]
+  - id: SPEC-LP-02
+    title: Current rings
+    statement: The Luopan tab draws 天池, 後天八卦, 十二地支, 二十四山, and 六十分金 until Kane accepts the Earlier Heaven ring.
+    implements: [REQ-LP-02]
+  - id: SPEC-LP-03
+    title: Earlier Heaven ring
+    statement: When Kane accepts REQ-LP-03, the dial adds 先天八卦 with 乾 at south and keeps 後天八卦 as a separate ring.
+    implements: [REQ-LP-03]
+  - id: SPEC-LP-04
+    title: Calibration
+    statement: The app stores a calibration record on the phone and shows calibration quality to the user.
+    implements: [REQ-LP-04]
+  - id: SPEC-LP-05
+    title: True north
+    statement: True north uses the bundled WMM2025 coefficients and a location that stays on the phone.
+    implements: [REQ-LP-05]
+  - id: SPEC-LP-06
+    title: Offline compass
+    statement: Compass screens do not need a network call.
+    implements: [REQ-LP-06, REQ-LP-10]
+  - id: SPEC-LP-07
+    title: Sign-in start
+    statement: Sign-in opens a Custom Tab to a ziwei mobile start route and keeps a PKCE verifier in the app.
+    implements: [REQ-LP-07, REQ-LP-08]
+  - id: SPEC-LP-08
+    title: Google sign-in reuse
+    statement: The ziwei server uses the existing Google OpenID Connect method and does not add a password form.
+    implements: [REQ-LP-07, REQ-LP-13]
+  - id: SPEC-LP-09
+    title: App Link return
+    statement: After Google sign-in, the server returns a one-time code to the app through a verified App Link.
+    implements: [REQ-LP-08, REQ-LP-13]
+  - id: SPEC-LP-10
+    title: Token exchange
+    statement: The app exchanges the one-time code and the PKCE verifier for a mobile access token and a refresh token.
+    implements: [REQ-LP-08, REQ-LP-13]
+  - id: SPEC-LP-11
+    title: Bearer calls
+    statement: Account routes accept the mobile token in an Authorization Bearer header.
+    implements: [REQ-LP-09, REQ-LP-13]
+  - id: SPEC-LP-12
+    title: Origin rule for mobile
+    statement: A mobile Bearer request does not need a browser Origin header.
+    implements: [REQ-LP-13]
+  - id: SPEC-LP-13
+    title: Account screen
+    statement: The account screen shows email, plan name, and profile count from the session route.
+    implements: [REQ-LP-09]
+  - id: SPEC-LP-14
+    title: Profile list
+    statement: The app lists owned profile names and opens a profile reading on the ziwei website.
+    implements: [REQ-LP-09]
+  - id: SPEC-LP-15
+    title: Payment stays on the website
+    statement: The app does not start a Stripe payment, and it links to the website for a plan change.
+    implements: [REQ-LP-09]
+  - id: SPEC-LP-16
+    title: Token storage
+    statement: The app stores tokens with Android Keystore and clears them at sign-out.
+    implements: [REQ-LP-11]
+  - id: SPEC-LP-17
+    title: Internet permission
+    statement: The account feature may declare INTERNET, and the lint rule must allow that permission for account use only.
+    implements: [REQ-LP-06, REQ-LP-07]
+  - id: SPEC-LP-18
+    title: Public files
+    statement: Plan files describe the mobile routes at a publishable level and omit secrets and admin routes.
+    implements: [REQ-LP-12]
+  - id: SPEC-LP-19
+    title: Network failure
+    statement: When the network fails, the app keeps the compass usable and shows that account data is unavailable.
+    implements: [REQ-LP-06, REQ-LP-10]
+  - id: SPEC-LP-20
+    title: Sign-in errors
+    statement: The app shows a clear error when the user cancels Google sign-in or the code exchange fails.
+    implements: [REQ-LP-07]
+interfaces:
+  mobile_start:
+    method: GET
+    path: /api/analysis/auth/mobile/start
+    note: Proposed. The current server does not have this route.
+  mobile_token:
+    method: POST
+    path: /api/analysis/auth/mobile/token
+    note: Proposed. The body carries the one-time code and the PKCE verifier.
+  mobile_refresh:
+    method: POST
+    path: /api/analysis/auth/mobile/refresh
+    note: Proposed.
+  session:
+    method: GET
+    path: /api/analysis/session
+    note: Exists today for the cookie session. Mobile use needs Bearer support.
+  plans:
+    method: GET
+    path: /api/analysis/plans
+    note: Public today.
+  profiles:
+    method: GET
+    path: /api/analysis/profiles
+    note: Exists today for the cookie session.
+  sign_out:
+    method: POST
+    path: /api/analysis/session/sign-out
+    note: Exists today for the cookie session.
+  asset_links:
+    method: GET
+    path: /.well-known/assetlinks.json
+    note: Proposed. The host serves this file so Android can verify the App Link.
+errors:
+  - id: ERR-LP-01
+    statement: A cancelled Google sign-in returns the user to the app with no token.
+  - id: ERR-LP-02
+    statement: An expired or reused one-time code gives no token.
+  - id: ERR-LP-03
+    statement: A missing or expired mobile token gives an unauthorized account screen and leaves the compass usable.

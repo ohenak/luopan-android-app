@@ -1,0 +1,22 @@
+ts	phase	decision	why	evidence	result
+2026-12-30T18:15:00Z	sd-mode	Select sd-delivery and stop at the plan gate	Kane asked for a plan before the build	user query	open
+2026-12-30T18:20:00Z	investigation	Read yijing.ai after access grant	The first clone failed because the VM token lacked the private repo	git clone error then successful clone	VERIFIED
+2026-12-30T18:30:00Z	investigation	Record 722 passing unit tests	Prove the current app unit tests on this VM	./gradlew :app:testDebugUnitTest	VERIFIED
+2026-12-30T18:31:00Z	investigation	Skip emulator screenshots	The VM has no /dev/kvm	ls /dev/kvm	INCONCLUSIVE
+2026-12-30T18:40:00Z	design	Recommend Custom Tab PKCE mobile token	The current cookie and Origin check do not fit a native app	web/backend/server/app.ts Origin check	open
+2026-12-30T18:40:00Z	design	Recommend compass use with no sign-in	REQ-NFR-05 and the user compass task do not need an account	docs/luopan-compass/REQ-luopan-compass.md	open
+2026-12-30T18:45:00Z	plan	Keep implementation blocked	Kane must review the plan first	user query	open
+2026-12-30T19:02:00Z	review	Accept four artifact findings from the independent review	Each finding cites a missing trace, test, definition-of-done link, or App Link interface	docs/luopan-account/properties.yaml	NOT VERIFIED
+2026-12-30T19:05:00Z	review	Revise the plan artifacts to close the four findings	sd-spec and sd-usable-phases require those traces	docs/luopan-account/plan.yaml	open
+2026-12-30T19:05:30Z	review	Accept the remaining REQ-LP-03 planned-test finding	PH-1 tests did not observe 乾 at south	docs/luopan-account/plan.yaml	NOT VERIFIED
+2026-12-30T19:06:00Z	review	Add TEST-LP-17 for the Earlier Heaven south check	REQ-LP-03 needs a planned test that observes its acceptance	docs/luopan-account/plan.yaml	open
+2026-12-30T19:08:00Z	review	Accept six planned-test observation findings	Each named acceptance condition had no planned test that observed it	docs/luopan-account/plan.yaml	NOT VERIFIED
+2026-12-30T19:10:00Z	correct	Give each planned test a verifies list of requirement IDs	The same planned-test gap occurred in two review rounds	docs/luopan-account/plan.yaml	open
+2026-12-30T19:11:00Z	review	Accept the TEST-LP-03 compass-screen finding	REQ-LP-04 acceptance names the compass screen	docs/luopan-account/plan.yaml	NOT VERIFIED
+2026-12-30T19:12:00Z	review	Make TEST-LP-03 observe the confidence label on the compass screen	The planned test must observe the acceptance condition	docs/luopan-account/plan.yaml	open
+2026-12-30T19:13:00Z	review	Accept the independent review verdict VERIFIED for revision dca7863	The coordinator re-read TEST-LP-03 and rechecked the requirement traces	docs/luopan-account/plan.yaml	VERIFIED
+
+
+
+
+

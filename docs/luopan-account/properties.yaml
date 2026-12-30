@@ -1,0 +1,132 @@
+feature: luopan-account
+revision: 5
+date: 2026-12-30
+properties:
+  - id: PROP-LP-01
+    title: Heading updates
+    statement: When the phone heading changes, the displayed heading changes.
+    inputs: A phone with a magnetometer.
+    preconditions: The compass screen is open.
+    observable: The heading value changes after the phone turns.
+    failure_boundary: A stuck heading while the phone turns is a failure.
+    verifies: [REQ-LP-01, SPEC-LP-01]
+  - id: PROP-LP-02
+    title: Five current rings
+    statement: The current Luopan tab shows the five rings that LuopanView draws.
+    inputs: The Luopan tab.
+    preconditions: The app is installed.
+    observable: The ring visibility sheet lists 天池, 後天八卦, 十二地支, 二十四山, and 六十分金.
+    failure_boundary: A missing listed ring is a failure.
+    verifies: [REQ-LP-02, SPEC-LP-02]
+  - id: PROP-LP-03
+    title: Earlier Heaven south
+    statement: After Kane accepts REQ-LP-03, the Earlier Heaven ring shows 乾 at south.
+    inputs: A heading of 180 degrees.
+    preconditions: The Earlier Heaven ring is visible.
+    observable: The south sector of that ring is 乾.
+    failure_boundary: 離 at south on the Earlier Heaven ring is a failure.
+    verifies: [REQ-LP-03, SPEC-LP-03]
+  - id: PROP-LP-04
+    title: Offline compass
+    statement: Airplane mode does not stop the compass, calibration, true north, or local history.
+    inputs: Airplane mode on.
+    preconditions: The app is installed.
+    observable: Those screens still open and update.
+    failure_boundary: A compass screen that needs the network is a failure.
+    verifies: [REQ-LP-06, SPEC-LP-06]
+  - id: PROP-LP-05
+    title: Same account email
+    statement: After sign-in, the app email equals the website session email for that Google account.
+    inputs: One Google account that already exists on ziwei.
+    preconditions: The mobile routes exist on a test server.
+    observable: The two emails are equal.
+    failure_boundary: A different email or a new unrelated account is a failure.
+    verifies: [REQ-LP-07, SPEC-LP-08]
+  - id: PROP-LP-06
+    title: No client secret in the APK
+    statement: The built APK does not contain the Google client secret.
+    inputs: The release or debug APK.
+    preconditions: The app can start sign-in.
+    observable: A string search of the APK finds no client secret.
+    failure_boundary: A secret in the APK is a failure.
+    verifies: [REQ-LP-08, SPEC-LP-07]
+  - id: PROP-LP-07
+    title: PKCE mismatch
+    statement: A token request with the wrong PKCE verifier gives no token.
+    inputs: A valid one-time code and a wrong verifier.
+    preconditions: The mobile token route exists.
+    observable: The server rejects the request.
+    failure_boundary: A token after a wrong verifier is a failure.
+    verifies: [REQ-LP-08, SPEC-LP-10]
+  - id: PROP-LP-08
+    title: Reused code
+    statement: A second exchange of the same one-time code gives no token.
+    inputs: A code that already succeeded.
+    preconditions: The first exchange succeeded.
+    observable: The second exchange fails.
+    failure_boundary: A second token is a failure.
+    verifies: [REQ-LP-13, SPEC-LP-10]
+  - id: PROP-LP-09
+    title: Signed-out compass
+    statement: A signed-out user can open the compass and the luopan dial.
+    inputs: No stored token.
+    preconditions: The app starts.
+    observable: Both screens open.
+    failure_boundary: A sign-in wall on those screens is a failure.
+    verifies: [REQ-LP-10, SPEC-LP-06]
+  - id: PROP-LP-10
+    title: Sign-out clears tokens
+    statement: After sign-out, the app has no usable mobile token.
+    inputs: A signed-in app.
+    preconditions: The user taps sign-out.
+    observable: The account screen shows signed-out, and a session call fails.
+    failure_boundary: A session call that still succeeds is a failure.
+    verifies: [REQ-LP-11, SPEC-LP-16]
+  - id: PROP-LP-11
+    title: Network loss keeps compass
+    statement: When account refresh fails, the compass stays usable.
+    inputs: Network off after a prior sign-in.
+    preconditions: Tokens may still be stored.
+    observable: The compass screen still updates.
+    failure_boundary: A blocked compass screen is a failure.
+    verifies: [REQ-LP-06, SPEC-LP-19]
+  - id: PROP-LP-12
+    title: Public plan files
+    statement: The plan files contain no client secret, no admin route, and no private source copy.
+    inputs: The files in this pull request.
+    preconditions: The plan revision is complete.
+    observable: A review finds none of those items.
+    failure_boundary: Any such item is a failure.
+    verifies: [REQ-LP-12, SPEC-LP-18]
+  - id: PROP-LP-13
+    title: Calibration and confidence
+    statement: The user can open calibration, and the compass screen shows a confidence label.
+    inputs: The compass screen and the calibration wizard.
+    preconditions: The app is installed on a phone with a magnetometer.
+    observable: Calibration opens, and a confidence label is visible on the compass screen.
+    failure_boundary: A missing calibration path or a missing confidence label is a failure.
+    verifies: [REQ-LP-04, SPEC-LP-04]
+  - id: PROP-LP-14
+    title: True north switch
+    statement: With a location available, the user can switch to True N and see a declination value.
+    inputs: A location on the phone.
+    preconditions: The compass screen is open.
+    observable: The north type shows True N, and a declination value is visible.
+    failure_boundary: A True N switch with no declination value is a failure.
+    verifies: [REQ-LP-05, SPEC-LP-05]
+  - id: PROP-LP-15
+    title: Account plan and profiles
+    statement: After sign-in, the account screen shows the plan and the profile names from the server.
+    inputs: A signed-in account with at least one profile.
+    preconditions: The mobile session and profile routes exist on a test server.
+    observable: The account screen shows the plan name and each owned profile name.
+    failure_boundary: A missing plan or a missing profile name is a failure.
+    verifies: [REQ-LP-09, SPEC-LP-11, SPEC-LP-13, SPEC-LP-14]
+  - id: PROP-LP-16
+    title: Verified App Link
+    statement: After Google sign-in, Android opens the app from the verified App Link and delivers the one-time code.
+    inputs: A completed Google sign-in on a test server.
+    preconditions: The Digital Asset Links file matches the app package and signing certificate.
+    observable: The app receives the one-time code and continues the token exchange.
+    failure_boundary: A browser page that keeps the code, or a different app that receives the code, is a failure.
+    verifies: [REQ-LP-08, REQ-LP-13, SPEC-LP-09]
