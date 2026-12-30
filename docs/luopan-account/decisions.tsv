@@ -10,5 +10,8 @@ ts	phase	decision	why	evidence	result
 2026-12-30T19:05:00Z	review	Revise the plan artifacts to close the four findings	sd-spec and sd-usable-phases require those traces	docs/luopan-account/plan.yaml	open
 2026-12-30T19:05:30Z	review	Accept the remaining REQ-LP-03 planned-test finding	PH-1 tests did not observe 乾 at south	docs/luopan-account/plan.yaml	NOT VERIFIED
 2026-12-30T19:06:00Z	review	Add TEST-LP-17 for the Earlier Heaven south check	REQ-LP-03 needs a planned test that observes its acceptance	docs/luopan-account/plan.yaml	open
+2026-12-30T19:08:00Z	review	Accept six planned-test observation findings	Each named acceptance condition had no planned test that observed it	docs/luopan-account/plan.yaml	NOT VERIFIED
+2026-12-30T19:10:00Z	correct	Give each planned test a verifies list of requirement IDs	The same planned-test gap occurred in two review rounds	docs/luopan-account/plan.yaml	open
+
 
 
